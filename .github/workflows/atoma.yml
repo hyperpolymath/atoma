@@ -16,6 +16,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  report_contract:
+    name: Proven executed-report contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash scripts/setup-atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests"
+      - run: bash tests/atoma-proven-tests-contract.sh "$RUNNER_TEMP/proven-tests"
+
+
   word_source:
     name: Universal source interpretation
     runs-on: ubuntu-24.04
@@ -131,7 +143,7 @@ jobs:
 
   heap_consumers:
     name: Heap lifetime consumer replay
-    needs: [scalar, heap_source]
+    needs: [scalar, heap_source, report_contract]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -142,19 +154,23 @@ jobs:
         run: bash scripts/atoma-ci-toolchain.sh
       - name: Provision independent replay tools
         run: bash scripts/atoma-ci-replay-toolchain.sh
+      - name: Provision pinned Proven Tests and Benches contract
+        run: bash scripts/setup-atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests"
       - name: Fresh native consumers and source-bound lifetime replay
-        run: bash scripts/atoma-consumer-heap-gate.sh
+        run: bash scripts/atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests" build/proven-reports/consumers atoma-consumers -- bash scripts/atoma-consumer-heap-gate.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: heap-consumer-evidence-${{ github.sha }}
-          path: build/atoma-evidence/heap-consumers/
+          path: |
+            build/atoma-evidence/heap-consumers/
+            build/proven-reports/consumers/
           if-no-files-found: error
           retention-days: 30
 
   core_soundness:
     name: Existing source and replay gates
-    needs: [scalar, word_source, wrapper_source]
+    needs: [scalar, word_source, wrapper_source, report_contract]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -165,8 +181,10 @@ jobs:
         run: bash scripts/atoma-ci-toolchain.sh
       - name: Provision source-model replay tools
         run: bash scripts/atoma-ci-replay-toolchain.sh
+      - name: Provision pinned Proven Tests and Benches contract
+        run: bash scripts/setup-atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests"
       - name: Run required source, contract and proof checks
-        run: bash scripts/atoma-gate.sh
+        run: bash scripts/atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests" build/proven-reports/core atoma-core -- bash scripts/atoma-gate.sh
       - name: Preserve evidence even on failure
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -175,6 +193,7 @@ jobs:
           path: |
             build/atoma-evidence/
             examples/atoma/frame-v1/witness/
+            build/proven-reports/core/
           if-no-files-found: error
           retention-days: 30
 

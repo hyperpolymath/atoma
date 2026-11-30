@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: MPL-2.0
+= Atoma pilot alpha qualification
+
+Run the Atoma soundness workflow from a clean checkout of the candidate commit.
+On GitHub, the workflow provisions pinned tools, fetches the consumer commits
+and publishes the proof, native test and benchmark artifacts. To dispatch it
+for a candidate branch with the GitHub CLI:
+
+[source,bash]
+----
+gh workflow run atoma.yml --ref YOUR_CANDIDATE_BRANCH
+----
+
+The required soundness and CI gates cover the scalar, universal word, wrapper
+and heap lifetime campaigns. In the heap consumer replay artifact:
+
+* Proven's public header directory contains the Idris-backed exported Zig ABI
+  tests, forwarder mutation refusals and correctness-checked benchmark samples.
+* UAA's registry lifetime directory contains the retained-context tests and
+  negative controls. Its benchmark measures register, callback, unregister and
+  detached-call refusal through the pinned Zig registry, in four build modes.
+  Each mode warms up for 32 cycles and reports three samples of 20,000 cycles.
+* The report framework records executed gate outcomes. The separate proof
+  artifacts carry the scoped formal evidence and the refusal controls.
+
+The samples characterize these workloads under the recorded runner and compiler.
+Regression thresholds require a baseline measured on comparable runners.
+See link:../decisions/ATOMA-HEAP-BOUNDARY.adoc[the heap boundary decision] for
+the supported source profiles and caller obligations. Native allocation
+authority, pointer validity and continuous lifetime remain caller premises.
+General Zig compiler refinement remains open.

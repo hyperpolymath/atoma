@@ -29,7 +29,7 @@ for profile in public-header registry-lifetime; do
   echo "$revision" > "$out/$profile/revision.txt"
   if [[ $profile == public-header ]]; then
     EVIDENCE_DIR="$out/$profile/native" bash "$checkout/scripts/test-header-bridge.sh"
-    for marker in result.txt ownership/result.txt ownership-controls/result.txt boundary/result.txt boundary-controls/result.txt; do
+    for marker in result.txt ownership/result.txt ownership-controls/result.txt boundary/result.txt boundary-controls/result.txt export-controls/result.txt benchmark/result.txt; do
       [[ $(cat "$out/$profile/native/$marker") == PASS ]]
     done
   else
@@ -37,6 +37,7 @@ for profile in public-header registry-lifetime; do
       EVIDENCE_DIR="$out/$profile/$slice" bash "$checkout/scripts/check-registry-$slice.sh"
       [[ $(cat "$out/$profile/$slice/result.txt") == PASS ]]
     done
+    bash "$root/scripts/atoma-registry-benchmark.sh" "$checkout" "$out/$profile/benchmark"
   fi
   git -C "$checkout" diff --exit-code "$revision" -- > "$out/$profile/native-recheck.txt"
   bash "$root/scripts/atoma-source-profile-replay.sh" "$profile" "$checkout/$source" "$checkout/$dependency" "$out/$profile/replay"
