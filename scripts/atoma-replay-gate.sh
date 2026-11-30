@@ -27,6 +27,14 @@ reject() {
 }
 "$ATOMA" source-coq "$pilot/wrong-body.zig" > "$work/wrong.v"
 reject wrong-body 'ECHIDNA did not verify' bash "$replay" "$pilot/wrong-body.zig" "$work/wrong.v" "$work/wrong-body"
+"$ATOMA" source-coq "$pilot/advance-five.zig" > "$work/advance-five.v"
+bash "$replay" "$pilot/advance-five.zig" "$work/advance-five.v" "$work/advance-five"
+(cd "$work/advance-five" && sha256sum -c inputs.sha256)
+reject advance-five-stale 'proof does not match current source' \
+    bash "$replay" "$pilot/advance-five-wrong-body.zig" "$work/advance-five.v" "$work/advance-five-stale"
+"$ATOMA" source-coq "$pilot/advance-five-wrong-body.zig" > "$work/advance-five-wrong.v"
+reject advance-five-wrong 'ECHIDNA did not verify' \
+    bash "$replay" "$pilot/advance-five-wrong-body.zig" "$work/advance-five-wrong.v" "$work/advance-five-wrong"
 printf '/// @ensures result == x +%% 0\nexport fn constant(x: u8) callconv(.c) u8 { return 0; }\n' > "$work/literal.zig"
 "$ATOMA" source-coq "$work/literal.zig" > "$work/literal.v"
 reject literal 'ECHIDNA did not verify' bash "$replay" "$work/literal.zig" "$work/literal.v" "$work/literal"
@@ -83,4 +91,4 @@ printf 'Theorem admitted_control : False. Admitted.\nPrint Assumptions admitted_
     grep -q '^Axioms:' assumptions.txt
     ! grep -q '^Closed under the global context$' assumptions.txt
 )
-echo 'REPLAY GATE PASS: two source-derived models checked, 11 rejection controls, axiom control; INCOMPLETE'
+echo 'REPLAY GATE PASS: three source-derived models checked, 13 rejection controls, axiom control; INCOMPLETE'

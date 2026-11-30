@@ -72,6 +72,49 @@ if "$ZIG" test "$pilot/compiled-witness.zig" "$evidence/wrong-body.o" > "$eviden
 fi
 grep -q 'TestExpectedEqual' "$evidence/compiled-bad.txt"
 
+# Compositional scalar body with independent contract and native oracle.
+beta="$evidence/beta-scalar"
+mkdir -p "$beta"
+positive="$pilot/advance-five.zig"
+mutant="$pilot/advance-five-wrong-body.zig"
+unsupported="$pilot/advance-five-unsupported.zig"
+witness="$pilot/advance-five-witness.zig"
+sed 's/+% 8;/+% 7;/' "$positive" | cmp - "$mutant"
+sed 's/value +% 253/value + 253/' "$positive" | cmp - "$unsupported"
+"$atoma" source-check "$positive" > "$beta/source-good.txt"
+grep -q '^SOURCE-PILOT-CHECKED inputs=256 ' "$beta/source-good.txt"
+status=0
+"$atoma" source-check "$mutant" > "$beta/source-counterexample.txt" || status=$?
+[[ $status == 1 ]]
+grep -qx 'SOURCE-COUNTEREXAMPLE input=0 actual=4 expected=5' "$beta/source-counterexample.txt"
+status=0
+"$atoma" source-vc "$unsupported" > "$beta/source-unsupported.txt" || status=$?
+[[ $status == 1 ]]
+grep -Eq '^SOURCE-REFUSED .*UnsupportedSource at 5:19 \(byte [0-9]+\): unsupported return expression' "$beta/source-unsupported.txt"
+"$atoma" source-vc "$positive" > "$beta/source-good.smt2"
+"$atoma" source-vc "$mutant" > "$beta/source-bad.smt2"
+beta_good=$("$Z3" -T:15 -smt2 "$beta/source-good.smt2")
+beta_bad=$("$Z3" -T:15 -smt2 "$beta/source-bad.smt2")
+printf 'advance-five %s\nsource-only mutant %s\n' "$beta_good" "$beta_bad" > "$beta/source-verdicts.txt"
+[[ $beta_good == unsat && $beta_bad == sat ]]
+
+native_flags=(-target native -O Debug)
+{
+    printf 'target=native\nmode=Debug\n'
+    "$ZIG" env | grep -E '^[[:space:]]*\.target = '
+    "$ZIG" version
+    sha256sum "$(realpath "$(command -v "$ZIG")")"
+} > "$beta/native-profile.txt"
+"$ZIG" build-obj "$positive" "${native_flags[@]}" -femit-bin="$beta/advance-five.o"
+"$ZIG" test "$witness" "$beta/advance-five.o" "${native_flags[@]}" > "$beta/compiled-good.txt" 2>&1
+"$ZIG" build-obj "$mutant" "${native_flags[@]}" -femit-bin="$beta/advance-five-mutant.o"
+if "$ZIG" test "$witness" "$beta/advance-five-mutant.o" "${native_flags[@]}" > "$beta/compiled-bad.txt" 2>&1; then
+    echo 'FAIL advance-five mutant survived exhaustive native witness'; exit 1
+fi
+grep -Fq 'expected 5, found 4' "$beta/compiled-bad.txt"
+grep -q 'TestExpectedEqual' "$beta/compiled-bad.txt"
+sha256sum "$positive" "$mutant" "$unsupported" "$witness" "$beta"/{native-profile.txt,advance-five.o,advance-five-mutant.o,compiled-good.txt,compiled-bad.txt} > "$beta/native-inputs.sha256"
+
 bash scripts/atoma-gate-falsifiers.sh | tee "$evidence/falsifiers.txt"
 bash scripts/atoma-replay-gate.sh | tee "$evidence/replay.txt"
 bash scripts/atoma-consumer-scalar-gate.sh | tee "$evidence/scalar-consumers.txt"

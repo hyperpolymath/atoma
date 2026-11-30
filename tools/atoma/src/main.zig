@@ -112,8 +112,10 @@ pub fn main() !void {
             print("SOURCE-IO-ERROR {s}: {s}\n", .{ args[2], @errorName(e) });
             std.process.exit(3);
         };
-        const p = source.lower(gpa, src) catch |e| {
-            print("SOURCE-REFUSED {s}: {s}\n", .{ args[2], @errorName(e) });
+        var diagnostic: source.Diagnostic = .{};
+        const p = source.lower(gpa, src, &diagnostic) catch |e| {
+            const loc = diagnostic.location(src);
+            sourceReport("SOURCE-REFUSED {s}: {s} at {d}:{d} (byte {d}): {s}\n", .{ args[2], @errorName(e), loc.line, loc.column, diagnostic.offset, diagnostic.reason });
             std.process.exit(switch (e) {
                 error.ParseError, error.OutOfMemory => @as(u8, 3),
                 else => @as(u8, 1),
@@ -132,7 +134,7 @@ pub fn main() !void {
                 std.process.exit(3);
             };
         } else if (p.counterexample()) |x| {
-            print("SOURCE-COUNTEREXAMPLE input={d} actual={d} expected={d}\n", .{ x, p.body.eval(x), x +% p.ensures_add });
+            sourceReport("SOURCE-COUNTEREXAMPLE input={d} actual={d} expected={d}\n", .{ x, p.body.eval(x), p.contract.expected(x) });
             std.process.exit(1);
         } else {
             const hash = std.fmt.bytesToHex(p.source_hash, .lower);
