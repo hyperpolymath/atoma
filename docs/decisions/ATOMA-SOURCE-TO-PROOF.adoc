@@ -67,6 +67,10 @@ cycles; imports, aliases and higher-order calls are not generally resolved.
 
 == Next semantic work
 
+The first beta extension is scoped in
+link:ATOMA-BETA-SCALAR.adoc[the new Zig source slice]. It exercises a nested
+expression under the same closed byte contract and evidence boundary.
+
 The R1 finite-model replay slice adds `source-coq` and
 `scripts/atoma-replay.sh`: actual ECHIDNA compilation, independent `coqchk`,
 and a closed-assumptions audit, with exact regenerated-proof/source binding.
