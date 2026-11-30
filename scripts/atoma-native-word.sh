@@ -142,7 +142,7 @@ control_receipt() (
     printf '\000\001' | dd of=controls/alias.bin bs=1 seek=$((255 * 58 * 10 + 8)) conv=notrunc status=none
 
     head -c 148489 trace.bin > controls/truncated.bin
-    if trace_source controls/truncated.bin > controls/truncated.log 2>&1; then
+    if (trace_source controls/truncated.bin) > controls/truncated.log 2>&1; then
         fail 'accepted a truncated trace'
     fi
     grep -Fq 'expected exactly 14,849 ten-byte native records' controls/truncated.log
