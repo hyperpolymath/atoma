@@ -129,7 +129,7 @@ Definition parse_contract (parameter : string) (line : list nat) : option nat :=
 Inductive expression :=
 | parameter_value
 | byte_constant (value : nat)
-| wrapping_add (left right : expression).
+| wrapping_add (lhs rhs : expression).
 
 Definition has_byte_operand (e : expression) : bool :=
   match e with byte_constant _ => false | _ => true end.
@@ -153,16 +153,16 @@ Definition parse_atom (parameter : string)
    separately as an atom. A plus requires an already typed byte operand. *)
 Fixpoint parse_chain (fuel : nat)
     (atom : list string -> option (expression * list string))
-    (left : expression) (tokens : list string) : option (expression * list string) :=
+    (lhs : expression) (tokens : list string) : option (expression * list string) :=
   match tokens with
   | "+%" :: rest =>
       match fuel, atom rest with
-      | S fuel', Some (right, tail) =>
-          if has_byte_operand left || has_byte_operand right
-          then parse_chain fuel' atom (wrapping_add left right) tail else None
+      | S fuel', Some (rhs, tail) =>
+          if has_byte_operand lhs || has_byte_operand rhs
+          then parse_chain fuel' atom (wrapping_add lhs rhs) tail else None
       | _, _ => None
       end
-  | _ => Some (left, tokens)
+  | _ => Some (lhs, tokens)
   end.
 
 Fixpoint parse_expression (depth : nat) (parameter : string)

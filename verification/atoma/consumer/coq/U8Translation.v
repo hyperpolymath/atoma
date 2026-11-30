@@ -11,7 +11,10 @@ Proof. vm_compute. reflexivity. Qed.
 Theorem byte_translation_agrees : forall x, x < 256 ->
   U8Source.run SourceBytes.bytes x =
   Some (AtomaProof.body x, AtomaProof.specification x).
-Proof. apply U8Source.check_agrees. exact evaluated_agreement. Qed.
+Proof.
+  exact (@U8Source.check_agrees SourceBytes.bytes AtomaProof.body
+            AtomaProof.specification evaluated_agreement).
+Qed.
 
 Theorem interpreted_contract_holds : forall x, x < 256 ->
   exists result, U8Source.run SourceBytes.bytes x = Some (result, result).
