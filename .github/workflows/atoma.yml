@@ -218,7 +218,7 @@ jobs:
       - name: Build the actual Atoma emitter
         working-directory: tools/atoma
         run: zig build
-      - name: Validate compiled models against the original source bytes
+      - name: Validate the source model and replay the compiled native export
         run: bash scripts/atoma-translation-gate.sh
       - uses: actions/upload-artifact@v7.0.2
         if: always()
@@ -235,7 +235,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require existing replay, heap pilots and byte translation validation
+      - name: Require existing replay, heap pilots and native byte validation
         env:
           CORE_RESULT: ${{ needs.core_soundness.result }}
           HEAP_RESULT: ${{ needs.heap_consumers.result }}

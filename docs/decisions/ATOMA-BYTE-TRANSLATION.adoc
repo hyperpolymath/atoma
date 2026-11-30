@@ -34,9 +34,46 @@ no leading zero, and the expression parser bounds grouping and addition
 chains. A renamed function and a comment-only edit qualify independently.
 The comment edit requires a new receipt because its byte identity changed.
 
-This is translation validation for each checked artifact against the
-independent byte semantics. The native witness from the first beta slice
-still supplies execution evidence for the pinned Zig compiler and target.
-General Zig parsing, compiler and native correspondence, wider types,
-imports, memory and effects remain open. Receipts remain `INCOMPLETE`.
-The required workflow retains the Proven and UAA source and native campaigns.
+== Native byte evidence
+
+The native gate builds the accepted source snapshot with Zig 0.15.2 for
+`x86_64-linux-musl`, using baseline CPU, Debug mode, LLVM and disabled LTO.
+The gate checks the translation manifest and the receipt's source and compiled
+model identities before building. It finds the unique defined global function
+in the ELF object and checks that a separately compiled Zig observer refers
+to that symbol as an undefined external. The observer object supplies the Zig
+Linux entry point. The gate links the two objects statically without libc and
+checks that the executable has no ELF interpreter or shared library
+dependencies. The observer calls the export through the C calling convention
+and writes exactly one result byte for each input in ascending order from 0
+to 255. The observer has no model or
+expected values. Coq checks that the ELF symbol matches the name in the admitted
+source and that the entire observed vector equals the compiled model's body.
+The per-input theorem ties the vector entries to the model's body and
+specification and uses the independent source interpretation theorem. The gate
+audits the assumptions and runs `coqchk` on the compiled proof closure.
+Before proof and during offline replay, a separate decoder restores the byte
+list from the generated Coq input and checks it against the raw trace.
+
+The required byte translation job checks `advance_five` and the separately
+named `nudge_byte`. It also checks that the correct model rejects a freshly
+compiled same-symbol wrong body at input 0 and a changed trace at input 255,
+and that a 255-byte trace is refused before proof. Substituting a compiled Coq
+model, changing even comment-only source bytes, or replacing the recorded
+executable invalidates the corresponding evidence. The required workflow
+retains the Proven and UAA source and native campaigns.
+
+On x86-64 Linux with a compatible Coq kernel checker, replay an authenticated
+native evidence directory downloaded from its hosted run with
+`bash scripts/atoma-native-byte.sh replay PATH_TO_NATIVE_EVIDENCE`. Replay checks
+the receipt and relative file digests, regenerates the Coq data input from the
+raw trace, checks the compiled proof closure, and runs a copy of the archived
+executable with execute permission restored. Its output must match byte for
+byte. The receipt binds the build commands, tool digests, objects, executable,
+raw trace and proofs. The original hosted receipt and manifest are provenance
+inputs and must come from a trusted source before replay executes the binary.
+
+The `INCOMPLETE` receipt covers one artifact and one execution profile. The
+observation depends on the Zig toolchain, linker, collector, host and raw-byte
+capture. Coq checks the captured data. General compiler and ABI refinement,
+other targets and modes, imports, memory, effects and wider types remain open.
