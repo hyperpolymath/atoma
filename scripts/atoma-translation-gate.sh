@@ -131,3 +131,129 @@ expect_refusal "$work/unsupported" "$pilot/advance-five-unsupported.zig" \
     "$work/advance-five/replay/AtomaProof.vo" 'None'
 
 echo 'TRANSLATION GATE PASS: validated raw bytes, equivalent edit, and three independent refusals; INCOMPLETE'
+
+native="$root/scripts/atoma-native-byte.sh"
+source "$native"
+for case_name in advance-five nudge; do
+    case_dir="$work/$case_name"
+    bash "$native" check "$case_dir/translation" "$case_dir/native"
+    # Match the executable mode of downloaded GitHub Actions artifacts.
+    chmod a-x "$case_dir/native/native-observer"
+    bash "$native" replay "$case_dir/native" > "$case_dir/native-replay.log" 2>&1 \
+        || { cat "$case_dir/native-replay.log" >&2; exit 1; }
+done
+
+expect_native_refusal() {
+    local out=$1 reason=$2
+    if native_prove "$out" > "$out/refusal.log" 2>&1; then
+        echo "FAIL native proof accepted $(basename "$out")" >&2
+        exit 1
+    fi
+    grep -Fxq "NATIVE-BYTE-REFUSED: $reason" "$out/refusal.log" \
+        || { cat "$out/refusal.log" >&2; return 1; }
+    [[ ! -e $out/receipt.json && ! -e $out/U8Native.vo ]]
+}
+
+check_native_counterexample() (
+    local out=$1 input=$2 actual=$3 expected=$4
+    cd "$out"
+    cat > NativeRefusal.v <<COQ
+From Coq Require Import List.
+Require AtomaProof NativeTrace SourceBytes U8Source U8Translation.
+Theorem native_counterexample :
+  option_map fst (U8Source.parse_named SourceBytes.bytes) = Some NativeTrace.symbol /\\
+  nth_error NativeTrace.bytes $input = Some $actual /\\
+  AtomaProof.body $input = $expected /\\ $actual <> $expected.
+Proof.
+  split; [vm_compute; reflexivity |].
+  split; [vm_compute; reflexivity |].
+  split; [vm_compute; reflexivity | discriminate].
+Qed.
+Print Assumptions native_counterexample.
+COQ
+    timeout -k 5 120 "$COQC" -q -Q . '' NativeRefusal.v > refusal-assumptions.txt 2> refusal-assumptions.stderr \
+        || { cat refusal-assumptions.stderr >&2; exit 1; }
+    [[ $(grep -c '^Closed under the global context$' refusal-assumptions.txt) == 1 ]]
+    if grep -q '^Axioms:' refusal-assumptions.txt; then
+        native_fail 'axioms in native refusal theorem closure'
+    fi
+    timeout -k 5 120 "$COQCHK" -silent -Q . '' ScalarSource U8Source SourceBytes AtomaProof \
+        U8Translation NativeTrace NativeRefusal > refusal-coqchk.txt 2>&1
+    sha256sum -c accepted.sha256 native-build.sha256 build-source.sha256 raw-trace.sha256 compiled-trace.sha256 \
+        > refusal-recheck.txt
+    sha256sum trace.bin NativeTrace.{v,vo} NativeRefusal.{v,vo} refusal.log refusal-assumptions.{txt,stderr} \
+        refusal-coqchk.txt refusal-recheck.txt > refusal.sha256
+    printf 'NATIVE-BYTE-FALSIFIER-KILLED %s input=%s actual=%s expected=%s\n' \
+        "$(basename "$out")" "$input" "$actual" "$expected"
+)
+
+base_translation="$work/advance-five/translation"
+bad_object="$work/native-wrong-object"
+native_prepare "$base_translation" "$bad_object"
+cp -- "$pilot/advance-five-wrong-body.zig" "$bad_object/mutant.zig"
+native_build "$bad_object" mutant.zig
+native_observe "$bad_object"
+semantic_refusal='trace or export does not agree with the validated model and source'
+expect_native_refusal "$bad_object" "$semantic_refusal"
+check_native_counterexample "$bad_object" 0 4 5
+
+# Test the imported capture independently of the executable. Leave every
+# earlier row unchanged so the last row is necessary for the proof.
+bad_trace="$work/native-changed-trace"
+short_trace="$work/native-short-trace"
+native_prepare "$base_translation" "$bad_trace"
+native_build "$bad_trace" source.zig
+native_observe "$bad_trace"
+cp -a -- "$bad_trace" "$short_trace"
+printf '\005' | dd of="$bad_trace/trace.bin" bs=1 seek=255 conv=notrunc status=none
+expect_native_refusal "$bad_trace" "$semantic_refusal"
+check_native_counterexample "$bad_trace" 255 5 4
+truncate -s 255 "$short_trace/trace.bin"
+expect_native_refusal "$short_trace" 'trace must contain exactly 256 bytes'
+[[ ! -e $short_trace/NativeTrace.vo ]]
+echo 'NATIVE-BYTE-FALSIFIER-KILLED short trace (255 bytes)'
+
+control_scratch=$(mktemp -d)
+trap 'rm -rf -- "$control_scratch"' EXIT
+cp -a -- "$base_translation" "$control_scratch/model-swap"
+cp -- "$work/nudge/translation/AtomaProof.vo" "$control_scratch/model-swap/AtomaProof.vo"
+if native_prepare "$control_scratch/model-swap" "$work/native-cross-model" \
+    > "$work/native-cross-model.log" 2>&1; then
+    echo 'FAIL native preparation accepted a different compiled model' >&2
+    exit 1
+fi
+grep -Fxq 'AtomaProof.vo: FAILED' "$work/native-cross-model.log"
+grep -Fxq 'NATIVE-BYTE-REFUSED: translation inputs changed' "$work/native-cross-model.log"
+[[ ! -e $work/native-cross-model/receipt.json ]]
+echo 'NATIVE-BYTE-FALSIFIER-KILLED substituted compiled model'
+
+expect_archive_refusal() {
+    local name=$1 baseline=$2 file=$3 replacement=$4
+    local archive="$control_scratch/$name"
+    cp -a -- "$baseline" "$archive"
+    cp -- "$replacement" "$archive/$file"
+    if bash "$native" replay "$archive" > "$work/$name.log" 2>&1; then
+        echo "FAIL native replay accepted $name" >&2
+        exit 1
+    fi
+    grep -Fxq "$file: FAILED" "$work/$name.log"
+    grep -Fxq 'NATIVE-BYTE-REFUSED: archived inputs changed' "$work/$name.log"
+    ! grep -q '^NATIVE-BYTE-REPLAYED:' "$work/$name.log"
+    printf 'NATIVE-BYTE-FALSIFIER-KILLED %s\n' "$name"
+}
+expect_archive_refusal native-stale-source "$work/nudge/native" source.zig "$work/comment-change/translation/source.zig"
+expect_archive_refusal native-stale-binary "$work/advance-five/native" native-observer "$bad_object/native-observer"
+
+sed 's/export fn advance_five(/export fn _start(/' "$pilot/advance-five.zig" > "$work/reserved.zig"
+check_translation "$work/reserved.zig" reserved-export
+reserved="$work/reserved-export/native"
+if bash "$native" check "$work/reserved-export/translation" "$reserved" > "$work/reserved-export.log" 2>&1; then
+    echo 'FAIL native observer accepted its own entry point as the subject' >&2
+    exit 1
+fi
+grep -Fxq 'NATIVE-BYTE-REFUSED: export _start is reserved for the native observer entry point' "$work/reserved-export.log" \
+    || { cat "$work/reserved-export.log" >&2; exit 1; }
+[[ ! -e $reserved/receipt.json && ! -e $reserved/observer.o ]]
+echo 'NATIVE-BYTE-FALSIFIER-KILLED observer entry collision after successful source translation'
+
+echo 'NATIVE BYTE GATE PASS: both exports replayed and seven controls refused; INCOMPLETE'

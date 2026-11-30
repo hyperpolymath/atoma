@@ -178,20 +178,20 @@ Fixpoint parse_expression (depth : nat) (parameter : string)
   end.
 
 Definition parse_module (line : list nat) (tokens : list string)
-    : option (expression * nat) :=
+    : option (string * (expression * nat)) :=
   match tokens with
   | "export" :: "fn" :: name :: "(" :: parameter :: ":" :: "u8" :: ")" ::
     "callconv" :: "(" :: "." :: "c" :: ")" :: "u8" :: "{" :: "return" :: rest =>
       if identifier name && identifier parameter && negb (String.eqb name parameter)
       then match parse_expression 16 parameter rest, parse_contract parameter line with
-           | Some (e, [";"; "}"]), Some n => Some (e, n)
+           | Some (e, [";"; "}"]), Some n => Some (name, (e, n))
            | _, _ => None
            end
       else None
   | _ => None
   end.
 
-Definition parse (bytes : list nat) : option (expression * nat) :=
+Definition parse_named (bytes : list nat) : option (string * (expression * nat)) :=
   if (List.length bytes <=? 2048) && valid_bytes bytes then
     match lex (List.length bytes) bytes with
     | Some (documentation line :: rest) =>
@@ -199,6 +199,9 @@ Definition parse (bytes : list nat) : option (expression * nat) :=
     | _ => None
     end
   else None.
+
+Definition parse (bytes : list nat) : option (expression * nat) :=
+  option_map snd (parse_named bytes).
 
 Fixpoint evaluate (e : expression) (x : nat) : nat :=
   match e with
