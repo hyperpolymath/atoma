@@ -38,3 +38,7 @@ The model replay remains target independent and its receipt remains INCOMPLETE.
 The Zig frontend, lowering and compiler are still trusted for correspondence
 with native execution. Proven and UAA retain their alpha proof and consumer
 gates.
+
+The follow-on link:ATOMA-BYTE-TRANSLATION.adoc[translation validation profile]
+adds an independent check of the closed source and contract against the
+compiled model.

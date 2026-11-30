@@ -203,20 +203,47 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  byte_translation:
+    name: Byte source translation validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Provision pinned Zig
+        run: bash scripts/atoma-download-zig.sh "$RUNNER_TEMP/atoma-translation-zig"
+      - name: Provision pinned replay tools
+        run: bash scripts/atoma-ci-replay-toolchain.sh
+      - name: Build the actual Atoma emitter
+        working-directory: tools/atoma
+        run: zig build
+      - name: Validate compiled models against the original source bytes
+        run: bash scripts/atoma-translation-gate.sh
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: byte-translation-evidence-${{ github.sha }}
+          path: build/atoma-evidence/translation.*/
+          if-no-files-found: error
+          retention-days: 30
+
   soundness:
     name: Atoma soundness gate
-    needs: [core_soundness, heap_consumers]
+    needs: [core_soundness, heap_consumers, byte_translation]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require both existing and heap-boundary qualification
+      - name: Require existing replay, heap pilots and byte translation validation
         env:
           CORE_RESULT: ${{ needs.core_soundness.result }}
           HEAP_RESULT: ${{ needs.heap_consumers.result }}
+          TRANSLATION_RESULT: ${{ needs.byte_translation.result }}
         run: |
           test "$CORE_RESULT" = success
           test "$HEAP_RESULT" = success
+          test "$TRANSLATION_RESULT" = success
 
   gate:
     name: CI/gate
