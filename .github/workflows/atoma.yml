@@ -142,10 +142,14 @@ jobs:
           if-no-files-found: error
 
   heap_consumers:
-    name: Heap lifetime consumer replay
+    name: Heap lifetime consumer replay (${{ matrix.profile }})
     needs: [scalar, heap_source, report_contract]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [public-header, registry-lifetime]
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -157,11 +161,13 @@ jobs:
       - name: Provision pinned Proven Tests and Benches contract
         run: bash scripts/setup-atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests"
       - name: Fresh native consumers and source-bound lifetime replay
-        run: bash scripts/atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests" build/proven-reports/consumers atoma-consumers -- bash scripts/atoma-consumer-heap-gate.sh
+        env:
+          PILOT_PROFILE: ${{ matrix.profile }}
+        run: bash scripts/atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests" build/proven-reports/consumers "atoma-$PILOT_PROFILE" -- bash scripts/atoma-consumer-heap-gate.sh "$PILOT_PROFILE"
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
-          name: heap-consumer-evidence-${{ github.sha }}
+          name: heap-consumer-evidence-${{ matrix.profile }}-${{ github.sha }}
           path: |
             build/atoma-evidence/heap-consumers/
             build/proven-reports/consumers/

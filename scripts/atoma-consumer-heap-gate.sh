@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MPL-2.0
 set -euo pipefail
+case "${1:-both}" in
+  both) profiles=(public-header registry-lifetime) ;;
+  public-header|registry-lifetime) profiles=("$1") ;;
+  *) echo 'Expected public-header, registry-lifetime or both' >&2; exit 2 ;;
+esac
+[[ $# -le 1 ]]
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 parent="$root/build/atoma-evidence/heap-consumers"
 mkdir -p "$parent"
@@ -8,7 +14,7 @@ out=$(mktemp -d "$parent/run.XXXXXXXX")
 work=$(mktemp -d)
 echo INCOMPLETE > "$out/result.txt"
 trap 'status=$?; if ((status)); then echo FAIL > "$out/result.txt"; fi; rm -rf "$work"' EXIT
-for profile in public-header registry-lifetime; do
+for profile in "${profiles[@]}"; do
   if [[ $profile == public-header ]]; then
     repo=proven; pin=proven.pin
     source=ffi/zig/src/core.zig; dependency=ffi/zig/src/main_refc.zig

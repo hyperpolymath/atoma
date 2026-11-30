@@ -12,7 +12,8 @@ gh workflow run atoma.yml --ref YOUR_CANDIDATE_BRANCH
 ----
 
 The required soundness and CI gates cover the scalar, universal word, wrapper
-and heap lifetime campaigns. In the heap consumer replay artifact:
+and heap lifetime campaigns. Each pilot has a separate heap consumer replay
+job and artifact:
 
 * Proven's public header directory contains the Idris-backed exported Zig ABI
   tests, forwarder mutation refusals and correctness-checked benchmark samples.
