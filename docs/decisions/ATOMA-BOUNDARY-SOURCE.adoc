@@ -58,6 +58,43 @@ These are re-proved legs, not transported proof objects. Statement
 correspondence is BRIDGE-PENDING; no PWG upgrade, external verified-checker
 qualification or Mathesis admission follows automatically.
 
+== Compiled Proven decoder observation
+
+The additional native gate uses the Proven decoder and its literal imported
+encoder at the commit in `tests/consumer-word/proven.pin`. It checks both SHA-256
+locks and builds only those snapshots. A test-only Zig C ABI bridge calls
+`decodeWord(u64)` and returns a `u16` with values 0 through 255 for successful
+decodes and 256 for `InvalidRefcResult`. The gate compiles the pure Zig observer
+and bridge into separate objects, checks their undefined and defined ELF
+symbols, and statically links them. It uses Zig 0.15.2, `x86_64-linux-musl`,
+baseline CPU, Debug, LLVM and no LTO.
+
+For each byte in ascending order, the observer visits its canonical word,
+every single-bit corruption at positions 0–31 and 40–63 in ascending order, and
+the combined corruption at positions 1 and 40. The final input is the largest
+`u64`. Each of the 14,849 ten-byte records carries the actual `u64` argument
+and `u16` result in little-endian order. Coq derives the ordered corpus
+independently, checks both fields against the model, and applies the admitted
+source correspondence theorem to the 256 accepted and 14,593 refused calls.
+
+A separately compiled decoder mutation accepts one planned mixed corruption
+through the same bridge symbol and the proof rejects its observed group. Other controls exchange
+two refused inputs without changing their results, replace a returned 255 with
+a refusal, truncate the trace, and change each pinned snapshot. The evidence
+binds the original sources, tool identities and build commands, both objects,
+the executable, the raw capture and its checked Coq capsule. CI runs the
+archived executable again and requires byte-for-byte agreement.
+
+The gate keeps an `INCOMPLETE` receipt for the bounded observation. All-input
+machine-code and compiler correspondence, foreign ABI refinement and the RefC
+runtime path remain open. The existing Proven and UAA Idris-oracle pilots and
+strict theory checks remain required.
+
+[source,bash]
+----
+bash scripts/atoma-native-word.sh replay PATH_TO_TRUSTED_NATIVE_EVIDENCE
+----
+
 == Ownership and execution premises still owed
 
 * A live registry has one serialized owner; concurrent operations are outside scope.

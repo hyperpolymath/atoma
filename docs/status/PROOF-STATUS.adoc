@@ -114,3 +114,12 @@ The policy claims table is not promoted by these additions.
 See link:../decisions/ATOMA-HEAP-BOUNDARY.adoc[scope and native correspondence
 premises]. All hand re-proof correspondence remains BRIDGE-PENDING.
 
+== Compiled Proven word-decoder slice
+
+The required native job checks 14,849 ordered calls to the linked
+`decodeWord` bridge against the exact source capsule and arithmetic model.
+The exact workflow head and its artifact own the execution status. The
+`INCOMPLETE` receipt leaves all-input native, compiler, foreign ABI and RefC
+runtime refinement open. See link:../decisions/ATOMA-BOUNDARY-SOURCE.adoc[scope
+and replay instructions].
+
