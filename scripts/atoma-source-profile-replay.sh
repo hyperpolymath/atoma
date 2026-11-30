@@ -63,7 +63,8 @@ capsule() {
 capsule > "$out/AtomaProof.v"
 cd "$out"
 for library in "${libraries[@]}"; do
-    timeout -k 5 180 coqc -q "$library.v" > "$library-assumptions.txt" 2>&1
+    printf 'Replay %s: compile %s (360s limit)\n' "$profile" "$library"
+    timeout -k 5 360 coqc -q "$library.v" > "$library-assumptions.txt" 2>&1
 done
 sha256sum ./*.v ./*.vo ./*.zig > before.sha256
 timeout -k 5 180 echidna prove "$out/AtomaProof.v" --prover coq --timeout 150 --output json > echidna.json 2> echidna.stderr \

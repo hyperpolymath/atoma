@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: MPL-2.0
+= Atoma: Proven Tests and Benches integration
+
+The canonical framework is `hyperpolymath/proven-tests-and-benches` at
+`f90bacbe3a5fa1869239fcb9175757509464aa13`. Atoma uses its downstream
+schema-version-2 emitter and conformance validator, directly from an exact,
+clean checkout. This portable reporting interface requires Python 3, not the
+framework's Idris2 0.7.0 library toolchain. Atoma's existing pinned proof and Zig
+toolchains remain authoritative for their respective gates.
+
+The checkout helper and report wrapper read the same
+`verification/atoma/proven-tests-framework.rev`. Python bytecode writes are
+disabled so importing upstream modules cannot dirty this read-only dependency.
+
+CI wraps an actual command, for example:
+
+[source,bash]
+----
+bash scripts/setup-atoma-proven-tests.sh "$RUNNER_TEMP/proven-tests-framework"
+export PROVEN_TESTS_DIR="$RUNNER_TEMP/proven-tests-framework"
+bash tests/atoma-proven-tests-contract.sh "$PROVEN_TESTS_DIR"
+bash scripts/atoma-proven-tests.sh "$PROVEN_TESTS_DIR" \
+  build/proven-reports/core atoma-core -- bash scripts/atoma-gate.sh
+bash scripts/atoma-proven-tests.sh "$PROVEN_TESTS_DIR" \
+  build/proven-reports/consumers atoma-consumers -- bash scripts/atoma-consumer-heap-gate.sh
+----
+
+Each output directory must be new. It retains the actual command, log, exit
+status, elapsed milliseconds, source/framework revisions, framework script
+digests, emitted facts, validated report, and evidence checksums. CI must
+upload these alongside native/prover artifacts even on failure. A nonzero
+command remains nonzero after report validation. Setup/dependency failures
+never become successful checks. Cancellation can leave an incomplete directory;
+missing reports and interrupted jobs are missing evidence, not passed tests.
+The wrapper does not import arbitrary report files or report skipped/pending
+commands as executed. Exit 2 and shell execution/signal errors are `error`;
+other nonzero command exits are `failed`.
+
+Report artifacts live under `build/proven-reports/`, separately from existing
+`build/atoma-evidence/` proof artifacts. The fixed report filenames are
+`command.json`, `environment.txt`, `execution.log`, `exit-status.txt`,
+`executed-facts.json`, `proven-run-report.json`, `conformance.log`, and
+`SHA256SUMS`. Native benchmark measurements remain in the consumer gate's own
+evidence directory. No benchmark or formal-proof receipt is inferred from the
+report wrapper's elapsed time.
+
+The reporting boundary has executable controls for observed success, ordinary
+failure, setup failure, missing-command status, stale success artifacts, and
+forged coverage. Commands are trusted CI inputs. The local controls exercise
+the reporting boundary; native and proof negative controls remain in their
+own gates. One entry represents one executed gate group, not its internal
+test count. Coverage is one distinct Contract/Safety cell, and never summed
+across reports as if each group established a new cell.
+
+All downstream execution entries deliberately remain `Unproven` in this
+framework's taxonomy. This does not erase the separately replayed Agda, Lean,
+Rocq or Idris2 evidence. A conformant JSON report authenticates neither execution
+nor mathematical claims: the pinned validator checks supplied structure and
+counts, not proof terms or source correspondence. The workflow execution and
+retained logs provide operational evidence; the independent existing proof
+gates provide their stated formal evidence. No theorem citation or successful
+native test is promoted to `ActuallyProven` by this adapter.
+
+This pin's schema uses 238 category/aspect cells. It is not the estate's newer
+252-cell taxonomy and does not establish full test coverage. The inherited
+`run-proven-suite.sh` and `template_bench.sh` exercise estate hygiene and report
+tooling. Their template baseline does not measure Atoma or Proven library
+performance. Actual Proven library workloads retain their own benchmark
+artifacts and correctness controls; this adapter records the enclosing gate's
+outcome and wall-clock duration, not a native performance baseline. Establish
+fresh remote measurements before imposing a performance regression threshold.
