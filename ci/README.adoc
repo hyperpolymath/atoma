@@ -14,6 +14,10 @@ Non-GitHub CI configuration lives here. GitHub Actions workflows stay in
 
 | `.pre-commit-config.yaml`
 | The `pre-commit` framework, when invoked with `--config`.
+
+| `coq-8.18.debs.sha256`
+| `scripts/atoma-provision-coq.sh`: the pinned, sha-checked Coq 8.18.0 package
+  closure (noble, amd64) installed by every Atoma replay job.
 |===
 
 == Required out-of-band setting (GitLab)

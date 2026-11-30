@@ -8,7 +8,9 @@ set -euo pipefail
 task="$RUNNER_TEMP/atoma-replay-toolchain"
 mkdir -p "$task"
 sudo apt-get update
-sudo apt-get install -y --no-install-recommends coq=8.18.0+dfsg-1build2 jq libssl-dev pkg-config
+sudo apt-get install -y --no-install-recommends jq libssl-dev pkg-config
+# Coq comes from pinned, sha-checked packages, not a live apt resolve.
+bash "$(dirname "${BASH_SOURCE[0]}")/atoma-provision-coq.sh" "$RUNNER_TEMP/atoma-coq-debs"
 rustup toolchain install 1.99.0 --profile minimal
 git init "$task/echidna"
 git -C "$task/echidna" remote add origin https://github.com/hyperpolymath/echidna.git
