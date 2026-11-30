@@ -74,6 +74,7 @@ native_build() (
     # The capsule ties the symbol found in the ELF table to the accepted source.
     symbol=$(awk '$4 == "FUNC" && $5 == "GLOBAL" && $6 == "DEFAULT" && $7 != "UND" {print $8}' export-elf.txt)
     [[ $symbol =~ ^[A-Za-z_]+$ ]] || native_fail 'expected exactly one defined global ELF function'
+    [[ $symbol != _start ]] || native_fail 'export _start is reserved for the native observer entry point'
     printf '%s\n' "$symbol" > export-symbol.txt
     sed "s/@\"ATOMA_EXPORT\"/@\"$symbol\"/g" observer-template.zig > observer.zig
     timeout -k 5 120 "$zig" build-obj observer.zig "${native_flags[@]}" -femit-bin=observer.o \

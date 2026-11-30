@@ -244,4 +244,16 @@ expect_archive_refusal() {
 expect_archive_refusal native-stale-source "$work/nudge/native" source.zig "$work/comment-change/translation/source.zig"
 expect_archive_refusal native-stale-binary "$work/advance-five/native" native-observer "$bad_object/native-observer"
 
-echo 'NATIVE BYTE GATE PASS: both exports replayed and six controls refused; INCOMPLETE'
+sed 's/export fn advance_five(/export fn _start(/' "$pilot/advance-five.zig" > "$work/reserved.zig"
+check_translation "$work/reserved.zig" reserved-export
+reserved="$work/reserved-export/native"
+if bash "$native" check "$work/reserved-export/translation" "$reserved" > "$work/reserved-export.log" 2>&1; then
+    echo 'FAIL native observer accepted its own entry point as the subject' >&2
+    exit 1
+fi
+grep -Fxq 'NATIVE-BYTE-REFUSED: export _start is reserved for the native observer entry point' "$work/reserved-export.log" \
+    || { cat "$work/reserved-export.log" >&2; exit 1; }
+[[ ! -e $reserved/receipt.json && ! -e $reserved/observer.o ]]
+echo 'NATIVE-BYTE-FALSIFIER-KILLED observer entry collision after successful source translation'
+
+echo 'NATIVE BYTE GATE PASS: both exports replayed and seven controls refused; INCOMPLETE'

@@ -36,6 +36,10 @@ The comment edit requires a new receipt because its byte identity changed.
 
 == Native byte evidence
 
+The x86-64 native profile reserves `_start` for the observer's Linux entry
+point. A source with that export can still be checked by the source-to-model
+gate. The native gate refuses it before compiling the observer.
+
 The native gate builds the accepted source snapshot with Zig 0.15.2 for
 `x86_64-linux-musl`, using baseline CPU, Debug mode, LLVM and disabled LTO.
 The gate checks the translation manifest and the receipt's source and compiled
