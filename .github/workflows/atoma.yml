@@ -258,6 +258,41 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  native_word:
+    name: Proven native word replay
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache pinned Coq packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-coq-debs
+          key: coq-8.18-debs-${{ hashFiles('ci/coq-8.18.debs.sha256') }}
+      - name: Provision independent Coq checker (pinned, sha-checked)
+        run: bash scripts/atoma-provision-coq.sh "$RUNNER_TEMP/atoma-coq-debs"
+      - name: Provision pinned Zig and binary inspection tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binutils xxd
+          bash scripts/atoma-download-zig.sh "$RUNNER_TEMP/atoma-native-word-zig"
+      - name: Capture and replay the linked Proven decoder
+        run: |
+          set -euo pipefail
+          mkdir -p build/atoma-evidence
+          bash scripts/atoma-native-word.sh check build/atoma-evidence/native-word
+          bash scripts/atoma-native-word.sh replay build/atoma-evidence/native-word
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: proven-native-word-evidence-${{ github.sha }}
+          path: build/atoma-evidence/native-word/
+          if-no-files-found: error
+          retention-days: 30
+
   coq_pin_selftest:
     name: Pinned Coq rejects a corrupted checksum
     runs-on: ubuntu-24.04
@@ -276,21 +311,23 @@ jobs:
 
   soundness:
     name: Atoma soundness gate
-    needs: [core_soundness, heap_consumers, byte_translation, coq_pin_selftest]
+    needs: [core_soundness, heap_consumers, byte_translation, native_word, coq_pin_selftest]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
-      - name: Require existing replay, heap pilots and native byte validation
+      - name: Require replay, heap pilots, byte validation, native decoder and Coq pin
         env:
           CORE_RESULT: ${{ needs.core_soundness.result }}
           HEAP_RESULT: ${{ needs.heap_consumers.result }}
           TRANSLATION_RESULT: ${{ needs.byte_translation.result }}
+          NATIVE_WORD_RESULT: ${{ needs.native_word.result }}
           COQ_PIN_RESULT: ${{ needs.coq_pin_selftest.result }}
         run: |
           test "$CORE_RESULT" = success
           test "$HEAP_RESULT" = success
           test "$TRANSLATION_RESULT" = success
+          test "$NATIVE_WORD_RESULT" = success
           test "$COQ_PIN_RESULT" = success
 
   gate:
