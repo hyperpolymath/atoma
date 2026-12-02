@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = Atoma CI toolchain and bounded provisioning deviation
-:revdate: 2026-11-25
+:revdate: 2026-12-02
 
 The preferred estate route is a pinned Guix/container closure. Atoma's inherited
 provisioning does not currently provide its proof stack. To make this repair
@@ -14,9 +14,10 @@ the entire transitive system environment.
 | Tool | CI input | Integrity / local comparison
 | Zig | 0.15.2 official x86_64 Linux archive | SHA-256 pinned in installer; same version locally
 | Z3 | 4.13.3 official x86_64 glibc 2.35 archive | SHA-256 pinned in installer; local Debian 4.13.3-1 also exercised
-| Idris2 | commit `b6cbc25d5cd2ef2a250556266fd7b68dfc360f8b`, Chez bootstrap | Exact fetched commit and `0.8.0-b6cbc25d5` version checked; same compiler/runtime profile required by both native consumer gates
-| Agda | Ubuntu package `agda-bin=2.6.3-1build1` | apt authentication and exact package version; local Debian 2.6.4.3-1+b2 is a separate recorded profile
-| Coq replay | Ubuntu Noble `coq=8.18.0+dfsg-1build2` | coqc and coqchk from the authenticated package; local Rocq 9.2 is a separate recorded profile
+| Idris2 | commit `b6cbc25d5cd2ef2a250556266fd7b68dfc360f8b`, Chez bootstrap; the built prefix is restored from `actions/cache` after the first build | Exact fetched commit and `0.8.0-b6cbc25d5` version checked at build; on every cache hit `idris2.manifest.sha256` (file list and SHA-256 of every file) and the exact version string are re-checked. Trust-on-first-build, see below. Same compiler/runtime profile required by both native consumer gates
+| Chez (Idris2 bootstrap and runtime) | Ubuntu Noble `chezscheme=9.5.8+dfsg-1`, `libgmp-dev` and `libgmpxx4ldbl` `2:6.3.0+dfsg-2ubuntu6.1`, exact `.deb` closure in `ci/idris2-chez.debs.sha256` | Every `.deb` fetched from the archive (retries) or one fixed snapshot, `sha256sum --check --strict` of the whole set before any `dpkg -i`; no live apt resolve
+| Agda | Ubuntu Noble `agda-bin=2.6.3-1build1` with its 74-package `libghc-*`/`ghc` closure, exact `.deb` set in `ci/agda-2.6.3.debs.sha256` | Same fetch, whole-set SHA-256 check and `dpkg -i` as Chez; `agda --version` must read `Agda version 2.6.3`. Local Debian 2.6.4.3-1+b2 is a separate recorded profile
+| Coq replay | Ubuntu Noble `coq=8.18.0+dfsg-1build2`, exact `.deb` closure in `ci/coq-8.18.debs.sha256` | Same provisioner as Agda and Chez; `coqc --version` must read 8.18.0. Local Rocq 9.2 is a separate recorded profile
 | ECHIDNA | `2ab7574ae1e574b0e881422fde6252bf79dea178`, locked release build, Rust 1.99.0 | No default optional prover features; local build uses Rust 1.99.1. This consumes the existing Rust verifier; it adds no Rust implementation proof claim
 | Actions | checkout v7.0.1, upload-artifact v7.0.2 | Immutable commits recorded by `gh actions-lock` in `actions.lock`; no credential persistence; read-only repository token
 |===
@@ -40,6 +41,77 @@ Each gate run records version strings, executable digests, source and gate
 digests, logs and the unchanged INCOMPLETE/Warrant class. For interpreter
 launchers the executable digest alone does not cover the whole installation;
 the pinned build source and provisioning log are additional provenance.
+
+== Pinned package closures and the cached Idris2 prefix (2026-12-02)
+
+PR #39 hit the 45-minute job limit twice (runs `46699206472` and `46792911534`,
+attempt 1) because `scripts/atoma-ci-toolchain.sh` took 17.5 and 34 minutes,
+against about 5.5 on `main` run `46540110449`: a live apt download of
+`agda-bin` and its large `libghc` closure, plus a from-source Idris2 Chez
+bootstrap. The Coq treatment of `#40` is extended to Agda and Chez, and the
+built Idris2 prefix is cached.
+
+* `scripts/atoma-provision-debs.sh <lock> <cache-dir> [-- assertion]` is the one
+  provisioner: fetch what the cache lacks (primary mirror with retries, then one
+  fixed `snapshot.ubuntu.com` date recorded in the sibling `.pool` file), then
+  `sha256sum --check --strict` of the whole lock, then `dpkg -i` of only the
+  packages not already at the locked version, then every locked version must be
+  installed, then the caller's version assertion. Nothing is installed before
+  every file verifies. `scripts/atoma-provision-coq.sh` and
+  `scripts/atoma-provision-agda.sh` are thin wrappers carrying the assertion.
+  A sibling script alongside a Coq-only provisioner was rejected: one
+  provisioner keeps a single place for the fetch/verify/install order.
+* Locks: `ci/agda-2.6.3.debs.sha256`, `ci/idris2-chez.debs.sha256`
+  (and `ci/coq-8.18.debs.sha256`). Each was derived in a fresh
+  `ubuntu:24.04` container from the `Inst` lines of
+  `apt-get install -s --no-install-recommends`, after installing the packages
+  kept on apt (`build-essential curl ca-certificates unzip xz-utils`,
+  preinstalled on the runner image); method in each lock header. Agda and Chez
+  overlap on `libgmp-dev`/`libgmpxx4ldbl` at the same version.
+* Idris2 prefix: `actions/cache` (pinned `55cc834...`, v6.1.0) of
+  `$RUNNER_TEMP/atoma-toolchain/idris2`, keyed on the Idris2 commit and the
+  hashes of `ci/idris2-chez.debs.sha256`, `scripts/atoma-ci-toolchain.sh` and
+  `scripts/atoma-idris-prefix.sh`. Chez is still installed from its cached
+  `.deb`s on a hit, because the installed `idris2` launcher runs under it.
+  On a miss the build is exactly as before (commit pinned, `rev-parse`
+  asserted); `idris2.manifest.sha256` is then written, printed to the run log
+  and cached with the prefix. On a hit the job always re-asserts
+  `idris2 --version == 'Idris 2, version 0.8.0-b6cbc25d5'` and runs the
+  file-list comparison and `sha256sum --check --strict` against the manifest
+  _before_ executing the restored `idris2`. A failed check is fatal; the repair
+  is to delete the cache entry or change a key input.
+
+=== Trust-on-first-build (ASSUMED boundary)
+
+The manifest is produced by the job that built the prefix and travels in the
+same cache entry. The check catches corruption, partial restores and any
+altered, added or removed file. It does *not* catch a tampered cache entry that
+carries a matching manifest. GitHub's cache scoping (an entry is readable only
+from the same repository, and from a pull-request ref only the base and default
+branch caches plus its own) is the integrity boundary here; this is recorded as
+`ASSUMED`, not checked. The `.deb` closures have no such gap: their hashes live
+in the repository.
+
+=== Other recorded assumptions
+
+* The `.deb` locks assume the hosted `ubuntu-24.04` image holds the same or no
+  version of each locked package; a package present at a different version is
+  replaced by `dpkg -i`, and a dependency that dpkg cannot satisfy from the lock
+  is a hard failure (apt is deliberately not used to repair it). The provisioner
+  logs `runner=<have> -> lock=<version>` per package so image drift is visible.
+* The `noble-updates` members of a closure leave the primary mirror when
+  superseded; the snapshot fallback exists for that, and its date is recorded in
+  the `.pool` file. Refreshing a lock means re-deriving it, never editing a hash.
+
+=== Controls
+
+`scripts/atoma-toolchain-selftest.sh`, run by the `toolchain_pin_selftest` job
+and required by the soundness gate, rejects each fixture for its specific
+reason and prints `SELF-TEST PASS` or `SELF-TEST FAIL`: a flipped SHA in the
+Agda lock; a flipped SHA in the Idris/Chez lock; a truncated and an extra-byte
+`.deb`; an Idris prefix with one altered file (plus an extra file, a missing
+file and a missing manifest); a wrong `idris2 --version` string. Each lock gets
+an untouched control that must verify first.
 
 Owner role: Atoma build maintainer. Scope: experimental Atoma CI only. Review
 at R1 and before any release claim; retire this deviation when a tested Guix

@@ -17,7 +17,16 @@ Non-GitHub CI configuration lives here. GitHub Actions workflows stay in
 
 | `coq-8.18.debs.sha256`
 | `scripts/atoma-provision-coq.sh`: the pinned, sha-checked Coq 8.18.0 package
-  closure (noble, amd64) installed by every Atoma replay job.
+  closure (noble, amd64) installed by every Atoma replay job (via `scripts/atoma-provision-debs.sh`).
+
+| `agda-2.6.3.debs.sha256`, `idris2-chez.debs.sha256`
+| The pinned, sha-checked `.deb` closures for `agda-bin=2.6.3-1build1` and for
+  `chezscheme` + `libgmp-dev`, installed by `scripts/atoma-ci-toolchain.sh`
+  (Agda also by the scalar job). Derivation method is in each header.
+
+| `*.debs.pool`
+| Per-lock fetch locations (pool directory per `.deb`, fixed snapshot date) read
+  by `scripts/atoma-provision-debs.sh`; integrity comes only from the `.sha256`.
 |===
 
 == Required out-of-band setting (GitLab)
