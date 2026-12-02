@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+# Where scripts/atoma-provision-debs.sh fetches each .deb of the sibling lock.
+# 'snapshot' is the fixed snapshot.ubuntu.com date used only when the primary
+# mirror fails; integrity is always the lock's sha256, never this file.
+# Format: <lock file name> <pool directory> (from apt-cache show Filename).
+snapshot 20261201T000000Z
+chezscheme_9.5.8+dfsg-1_amd64.deb pool/universe/c/chezscheme
+libgmp-dev_2%3a6.3.0+dfsg-2ubuntu6.1_amd64.deb pool/main/g/gmp
+libgmpxx4ldbl_2%3a6.3.0+dfsg-2ubuntu6.1_amd64.deb pool/main/g/gmp

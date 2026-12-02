@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+# Exact .deb closure for chezscheme + libgmp-dev (Idris2 Chez bootstrap) (noble, amd64).
+#
+# Method (2026-12-02): in a FRESH ubuntu:24.04 container (noble, noble-updates,
+# noble-security, amd64) after `apt-get install --no-install-recommends
+# build-essential curl ca-certificates unzip xz-utils` (kept on apt; preinstalled
+# on the runner image), the closure is the set of `Inst` lines of
+#   apt-get install -s --no-install-recommends chezscheme libgmp-dev
+# each fetched with `apt-get download pkg=ver` and hashed with sha256sum.
+# Packages already installed in that container are absent from the simulation
+# and so from this lock. Consumed by scripts/atoma-provision-debs.sh; fetch
+# locations are in the sibling .pool file. Change a line only by re-deriving it
+# the same way.
+da80c087dfa64b636b0294e74197194beb96c286e647c0138a01a52cea1ba1c6  chezscheme_9.5.8+dfsg-1_amd64.deb
+a9847b5ecfff791a46cb198f29a06d9d23a20afdfdd434812f2b44ccfb61d46a  libgmp-dev_2%3a6.3.0+dfsg-2ubuntu6.1_amd64.deb
+6f59344240b6dc139ed23ef236b8aa146e5d25e23aa90e79f814e2e4cc4b5752  libgmpxx4ldbl_2%3a6.3.0+dfsg-2ubuntu6.1_amd64.deb

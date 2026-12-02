@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 // SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 = Atoma — soundness-first plan to v1
-:revdate: 2026-11-07
+:revdate: 2026-11-25
 :toc:
 
 Atoma is experimental. The release objective is a useful verifier for an
@@ -44,6 +44,24 @@ The following gaps remain central:
   Guix closure and all generic estate workflows are separate outstanding work.
 
 == Definition of v1
+
+The first experimental MVP is the closed scalar consumer path described in
+link:../decisions/ATOMA-SCALAR-SOURCE.adoc[the scalar source decision]. Its first
+complete hosted evidence is
+https://github.com/hyperpolymath/atoma/actions/runs/45491963944[run 45491963944]
+at `3ea192650d752da1e4dbb504c7fa2a6568778aed`: fresh Idris contracts, actual
+Proven/UAA Zig helpers, all-input native comparisons, independent source
+interpretation, kernel replay and negative controls. Later manifest-hardening
+changes must also pass the required exact-head gate before merge.
+Whole-boundary receipts remain INCOMPLETE.
+This milestone precedes v1; it does not discharge memory, state, compiler
+refinement or the full checker chain. #28 merged on 2026-11-24 after its required
+soundness and CI checks passed; consumer source checking and its evidence are
+in #30. The full-word decoder, registry state kernel and conditional wrapper
+profiles followed in #31–#33. The raw-alias counterexample is now explicit.
+The next bounded extension, #34, connects heap/borrow obligations to Proven's
+public entry and UAA's retained registration/destruction effects. Its source
+and native receipts remain subject to exact-head qualification.
 
 All applicable rows must pass on the release commit. They are conjunctive
 gates, not a readiness percentage.
@@ -95,8 +113,9 @@ Re-estimate after R1, with compiler/formal-methods expertise available.
 
 R1 progress: the source-bound u8 function now has a generated Coq model
 theorem and a real ECHIDNA/coqchk path with adversarial replay controls.
-This closes a narrow replay experiment, not R1: the alias counterexample,
-typed-subset expansion and source-to-model refinement argument remain open.
+The alias counterexample and conditional wrapper framing are now checked by
+the #33 campaign. R1 is still partial: typed-subset expansion and the
+source-to-model refinement argument remain open.
 Do those before expanding features or shortening the v1 estimate. See
 `docs/audit/2026-11-07-source-replay.adoc`.
 
@@ -190,3 +209,23 @@ before each step and does the mechanical edits. The advisor reviews the close
 of each stage and each change to a status word. The person-week ranges in the
 sequence table above stay the planning basis; the sizes here only order the
 agent work.
+
+== Decoder and registry source binding (2026-11-25)
+
+R1/R2 now have an implementation under remote validation for two further source
+profiles: Proven's guarded decoder plus imported encoder, and UAA's generic
+registry state kernel. Both are called by the actual pure Zig FFI wrappers;
+Idris2 owns their ABI contracts. See
+link:../decisions/ATOMA-BOUNDARY-SOURCE.adoc[scope, acceptance and open obligations].
+
+The new gates combine original-byte Coq interpretation, fresh native Idris/Zig
+comparisons and ECHIDNA/coqchk replay. The registry theory adds compatible Agda,
+axiom-free Lean witnesses and full Cubical paths. They do not establish whole
+wrapper effects, compiler correctness, pointer leases or cross-kernel transport.
+Their acceptance remains pending until exact-head consumer and Atoma runs pass.
+
+The next R1 exit item remains a concrete alias counterexample and a checked
+ownership premise for callback/defer/finish. T1–T4 and S1–S6 stay open. The v1
+scope and person-week envelope above are unchanged; these deliberately narrow
+source profiles are evidence for the experimental MVP, not a shortcut to v1.
+

@@ -4,7 +4,7 @@
 # proven-tests.yml — Full 3-outcome testing, proof honesty, data-format, and
 # Six-Sigma leave-one-out benchmark regression suite grounded in
 # hyperpolymath/proven-tests-and-benches and hyperpolymath/ijson-jcs.
-name: Proven Tests and Benches
+name: Estate hygiene and template benchmarks
 
 on:
   pull_request:
@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   proven-suite:
-    name: Proven 3-outcome test & bench suite
+    name: Estate hygiene and template benchmark suite
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
