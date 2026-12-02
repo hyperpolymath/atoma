@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= First beta slice for new Zig source
+
+Atoma's pilot alpha qualifies pinned Proven and UAA profiles. The first beta
+slice exercises the ordinary source checker on a function written after those
+profiles. It admits nested wrapping arithmetic by inspecting Zig syntax, so
+admission does not depend on recognising the function name or its body text.
+
+[source,zig]
+----
+/// @ensures result == value +% 5
+export fn advance_five(value: u8) callconv(.c) u8 {
+    return (value +% 253) +% 8;
+}
+----
+
+Keep a closed module with one exported function, one named `u8` parameter and
+one return. Lower the returned Zig AST expression into a bounded typed tree.
+Admit the declared parameter, literals in the byte range, grouping, and
+wrapping addition with a byte-typed operand. Track source spans for diagnostics.
+Refuse imports, calls, extra declarations, other operators, and expressions
+that would require rules for untyped comptime arithmetic. The separate
+`@ensures` directive still describes the result as the input plus one byte
+literal modulo 256.
+
+The evaluator traverses the body for all 256 inputs. SMT and Coq obligations
+compare the lowered body with the independently parsed contract. ECHIDNA
+compiles the generated theorem, coqchk checks the compiled library, and the
+replay audit restates the expected theorem from the source. A separately
+compiled native witness compares the actual exported function with widened
+arithmetic over the same domain.
+
+Changing only the outer constant from eight to seven must expose input zero
+with actual result four and expected result five. A nested ordinary addition
+must produce a source diagnostic. Replay must reject reused proof text after a
+source edit. The native evidence records the compiler, target and build mode.
+The model replay remains target independent and its receipt remains INCOMPLETE.
+The Zig frontend, lowering and compiler are still trusted for correspondence
+with native execution. Proven and UAA retain their alpha proof and consumer
+gates.
+
+The follow-on link:ATOMA-BYTE-TRANSLATION.adoc[translation validation profile]
+adds an independent check of the closed source and contract against the
+compiled model.

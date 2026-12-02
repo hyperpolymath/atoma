@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+# Exact .deb closure for agda-bin=2.6.3-1build1 (noble, amd64) on a fresh runner.
+#
+# Method (2026-12-02): in a FRESH ubuntu:24.04 container (noble, noble-updates,
+# noble-security, amd64) after `apt-get install --no-install-recommends
+# build-essential curl ca-certificates unzip xz-utils` (kept on apt; preinstalled
+# on the runner image), the closure is the set of `Inst` lines of
+#   apt-get install -s --no-install-recommends agda-bin=2.6.3-1build1
+# each fetched with `apt-get download pkg=ver` and hashed with sha256sum.
+# Packages already installed in that container are absent from the simulation
+# and so from this lock. Consumed by scripts/atoma-provision-debs.sh; fetch
+# locations are in the sibling .pool file. Change a line only by re-deriving it
+# the same way.
+17d3b7d5453e8a199db789bf9b199b5635e485db93864e454aa6832a03ba5902  agda-bin_2.6.3-1build1_amd64.deb
+3bc66a6aeeb1ccf116c877b6ebfc551ad39ba9b676d905b48d1881c6c2383b59  ghc_9.4.7-3_amd64.deb
+d5de7e2205fc68167ecd07bc4fc0f65b53610ce48d514bf097cc076ceefa4b5b  libbsd-dev_0.12.1-1build1.1_amd64.deb
+f3857b0863ac5cfd4263e9bf6cfb1d4be88d5321e4070d5bc2b62b0949e6c86f  libbsd0_0.12.1-1build1.1_amd64.deb
+7009959b8a3b77206325026917fb45150ac81bf6139468abc0841d5a29c8619d  libffi-dev_3.4.6-1build1_amd64.deb
+b5849dfd904a8484d320c015bb2d683b6f646ff4ac065544795bfc4dbfb016d7  libghc-aeson-dev_2.1.2.1-5_amd64.deb
+84c8810cb45493aa26b6838928b0aec5a233d7e9ae4a0830b63cb85efc3d0388  libghc-agda-dev_2.6.3-1build1_amd64.deb
+68c7506219204d1db2c21cf651019b0744bf3fa0b2089ae025c6fcc8dfc448df  libghc-assoc-dev_1.1-1_amd64.deb
+f6da1e79c5801d6fb22d4ec1be0a7916d5c1dd5dfb26ae61a3681441ce74b12d  libghc-async-dev_2.2.4-4build2_amd64.deb
+9ef115815201eae2fec5fbd034fc415272fbdd92ac88b708788c64c4caecb126  libghc-attoparsec-dev_0.14.4-3_amd64.deb
+8d77ab82026b82a09678e592760897db2272ad218919b2859feab35efccff8de  libghc-base-compat-batteries-dev_0.12.3-1_amd64.deb
+a3dbaf6c6beffb51fa316de474bcbec8a10e3a815bb0df6767987443e4d5db4d  libghc-base-compat-dev_0.12.3-1build2_amd64.deb
+579ca07fd1bc3c019d79c3da766d5fc8e18cab593b3684643284870ab6a2ff1b  libghc-base-orphans-dev_0.9.1-1build2_amd64.deb
+eefd1e2b896542c5671924321d2c618c7c94acf66a3f3e0bc3deb3c3f2fad549  libghc-bifunctors-dev_5.5.15-1build1_amd64.deb
+b57605f526b025c2d54625a03b8537867a13ccd9a52650bdcd0692f11747b4d1  libghc-blaze-builder-dev_0.4.2.3-1_amd64.deb
+5e7605f60dda312b9d0c4971a3a0c4b3890a8e2c79a66aa3ea849b215dad6837  libghc-blaze-html-dev_0.9.1.2-3build1_amd64.deb
+726ab396e5c872e5a9b79558aadc47397ca9a368be71cfeda9c4e50b64551bad  libghc-blaze-markup-dev_0.8.3.0-1_amd64.deb
+50fc7d18b2704da13fc13a9d895eddd50ee73999c675c045c75c5577b40393cc  libghc-boxes-dev_0.1.5-5_amd64.deb
+99a2e7e2d6a25066b04469b31f7825b75957e7623b998e31857e7676e386b1ad  libghc-case-insensitive-dev_1.2.1.0-4_amd64.deb
+c4e54cf5026b9df7ab37935e41b60656d64540d719efc260a6777db8a65428cf  libghc-comonad-dev_5.0.8-2_amd64.deb
+0218e9b4a9b81c468c3506e0fed9c44050c38b3b3738db90216c3f27f1d5108a  libghc-contravariant-dev_1.5.5-2_amd64.deb
+8a04e0581a392096df6a24648713be40f43f9acf1729146f732fb0b371d5a7d5  libghc-data-fix-dev_0.3.2-2_amd64.deb
+786e420f08588dc0957d08d2fc362a099575c8ee448ff0c8cd805d9860651e58  libghc-data-hash-dev_0.2.0.1-9_amd64.deb
+8b313f08957dec50ac383e4a182c331f7d3504821e665134194fd4d4e13e31da  libghc-distributive-dev_0.6.2.1-2build2_amd64.deb
+3090ce522f75c9c927719452fa4924d4402cc6c19d5e26e6ecab94b54f976f89  libghc-dlist-dev_1.0-3_amd64.deb
+66969bad730cb9fd1f8b3745af976049e793b87a91e80eb6d21ea334a00b875e  libghc-edit-distance-dev_0.2.2.1-13_amd64.deb
+0705041ae3bbbd5d7a8c9314e7b29799e29472bf498f38e6c90835c22691fa9c  libghc-equivalence-dev_0.4.1-2_amd64.deb
+591702c30607f15f125e501753e6b0a7b4eac90080f25b5716afafe817bad7bd  libghc-foldable1-classes-compat-dev_0.1-2_amd64.deb
+2485678cc801d4975e0f63ed330811b7614561f51774a014959de72dc7e8692e  libghc-gitrev-dev_1.3.1-6_amd64.deb
+16018356d183468c5c225ea9d7d0b7d00e6e9e93c9bcffc05d984abf1b4e6664  libghc-hashable-dev_1.4.3.0-1build3_amd64.deb
+ae79114c1debf5c12dd8ffe8daf58f21d92cbb8395a5c8f8c2aa8c0b2da4ecc4  libghc-indexed-traversable-dev_0.1.3-1_amd64.deb
+a5bc4a8ee30c5192b0c2b492b224ee44cee99fb42b8fe484f5bfeaa57a545243  libghc-indexed-traversable-instances-dev_0.1.1.2-1_amd64.deb
+ba7a510a4ab384c317a82f53395f0a5f55ad197b9e33324f10a9f89d9f4ce864  libghc-integer-logarithms-dev_1.0.3.1-3_amd64.deb
+34adf9b9b0bc5541fe1b248f73850560d7f85aff3478b0ca2476b7fbe1c1a6ef  libghc-monad-control-dev_1.0.3.1-2build2_amd64.deb
+77f32bd74341a08b3b4b01fc976c833ea371d45d444817f2aaa992e9664fecaa  libghc-murmur-hash-dev_0.1.0.10-2_amd64.deb
+115d3fa252a173a5db8558a0b09ebc1830468f43b68114e9da4a12e676584dbd  libghc-network-uri-dev_2.6.4.2-1build2_amd64.deb
+68342210f21258b075cebf48867571714fcffdc6c1a6ce678915866dc65dc3f1  libghc-onetuple-dev_0.4.1.1-1_amd64.deb
+655efe6abacfad100d270cd013fd6b7ebc9e57b4e5de6138eb5a781342a07983  libghc-parallel-dev_3.2.2.0-5_amd64.deb
+842237181b10a7af26746e6b17871510c563c157ae1c20cca73e2755205e8f7f  libghc-primitive-dev_0.8.0.0-1build3_amd64.deb
+e053269b5a9d9a008f043e6ef8eff01d091ceb3c1ea882b29461e8351e237079  libghc-quickcheck2-dev_2.14.3-1build3_amd64.deb
+77451881e9eed05881ab953d74a6a62cdfef354b6cef15e9858fe8c8396e2e03  libghc-random-dev_1.2.1.1-3build3_amd64.deb
+3b61b4ec2d1b608c99cc6d21c46105c7a6db398f7004d6bdcf879ca95358cd7c  libghc-regex-base-dev_0.94.0.2-2build2_amd64.deb
+3d2bace69b0e98966f9c01efc87b008ff0883f0ef47514ce586975e7b8352e45  libghc-regex-tdfa-dev_1.3.2.2-1_amd64.deb
+fc5b670b9736de730d0d477e7cd21ff11e2f705d11c34af5fcd635510bf63403  libghc-scientific-dev_0.3.7.0-2build1_amd64.deb
+782268e60aec32579486363994c9d78c152e64a0f8c1c6645fd99ae9632bc83a  libghc-semialign-dev_1.3-1_amd64.deb
+21ede2a82c44259d32a1d0922e7608e70ee6f09d849d0e31218255a8f137d0f7  libghc-semigroupoids-dev_5.3.7-2_amd64.deb
+8f798acc8375ed7b94abe7fc39ba2f85a6cfbcfe133e4da7d8a4b1b0ef6fe62a  libghc-split-dev_0.2.3.5-2_amd64.deb
+3405d2eca26353e4db46eb738a6accca145c5e92e376497812bb74e14e803b61  libghc-splitmix-dev_0.1.0.5-1build2_amd64.deb
+72aa0c3db712a25c4774d51cdc2cff0fd22273d3edf2beb99bf9a3b2f7338e65  libghc-statevar-dev_1.2.2-2_amd64.deb
+6944f5a6c5bb99c12f175d7b6e405bc8e36e1764021f810c9237fb2ed306837a  libghc-stmonadtrans-dev_0.4.7-1_amd64.deb
+d18db88eb2787987fd48de55c7dc2ef9e6fa0c16802cb9b369e1a8170a74e5a9  libghc-strict-dev_0.5-1_amd64.deb
+1512b87240b46589b1a1bfec0768df8ed177a28583f2d499e9c0b93e5d693cf2  libghc-tagged-dev_0.8.7-1build2_amd64.deb
+f5cea02bf8d0fadbaf08c406f6d44d31b6b3ca0428d1577df4ba6b61684267c5  libghc-text-short-dev_0.1.5-2_amd64.deb
+daa617d0999bf33c305f03dc19812f8eacc404ce5f8492f6cd44e3ad7e9c1b39  libghc-th-abstraction-dev_0.4.5.0-2build2_amd64.deb
+3f6cefb2f0e88a4e4ac4a570d9b881a19f2f46ac2fabafe5124aa2a66b6cc93c  libghc-th-compat-dev_0.1.4-2build2_amd64.deb
+6dd042bf4d2854e65660921d69e593159ede5514116f8b0a6ef045d675438a2b  libghc-these-dev_1.2-1_amd64.deb
+a17fb4c28aaf153bd2d1d5ccfea11d66f523b6441de7c9f72e4dbae3ed68ad23  libghc-time-compat-dev_1.9.6.1-2_amd64.deb
+5e98b5d1f0525e8623ebfb2dd0ae88f6ca2f2f3ffe0455455bdf270918c97d0b  libghc-transformers-base-dev_0.4.6-2build2_amd64.deb
+d5f20d83ac956ea8fd57e7334199e3eea8f4a549a93962d36e8759dda59950a1  libghc-transformers-compat-dev_0.7.2-1build2_amd64.deb
+6a98f7dc0838c2800bf43bb06457edbea4d776258a5c4eacf467dd6f04b021e9  libghc-unordered-containers-dev_0.2.19.1-2build3_amd64.deb
+3ddc8640ac5e81e15330c625715190f165f6943d703943e4bec281ba542f80d2  libghc-uri-encode-dev_1.5.0.7-2_amd64.deb
+4a7d18398471bfe2963113ee264d1f44a710bb7b6b2f7ee41eeb0ffa003e0444  libghc-utf8-string-dev_1.0.2-2build3_amd64.deb
+e453f21ca5de09625f6d6c62906320a20878e1847bdacd15678abe0ba900f041  libghc-uuid-types-dev_1.0.5.1-1_amd64.deb
+b638028d57892fc2ae26e8ac806e41a1b68cd3d12b8aceac40e3ddc6e51d3792  libghc-vector-dev_0.13.1.0-1build2_amd64.deb
+10bbd3a5080b606430fdc124ced8b7459c94b3ba36e424f8e017885a5b6a3d64  libghc-vector-hashtables-dev_0.1.1.3-3_amd64.deb
+4a519c1adb77d58d367bb32c1fd9d3f41f94d96405b05c561c486e9790456aeb  libghc-vector-stream-dev_0.1.0.0-2build2_amd64.deb
+b91c7faf2758cdbe280b17852ae10926583ce891bf0304158917f35232c33538  libghc-witherable-dev_0.4.2-3_amd64.deb
+a7e1ddf6ae1b0e97d8027fb6075a37b8cde0a1df1a375c307a595284e725c794  libghc-zlib-dev_0.6.3.0-2_amd64.deb
+a9847b5ecfff791a46cb198f29a06d9d23a20afdfdd434812f2b44ccfb61d46a  libgmp-dev_2%3a6.3.0+dfsg-2ubuntu6.1_amd64.deb
+6f59344240b6dc139ed23ef236b8aa146e5d25e23aa90e79f814e2e4cc4b5752  libgmpxx4ldbl_2%3a6.3.0+dfsg-2ubuntu6.1_amd64.deb
+c0d71b72b480df106481a0fcb584f8d2ab0f1f165d91ff2d38781e9a28e29285  libmd-dev_1.1.0-2build1.1_amd64.deb
+2c32ce182e90e6636ddb037ba2810cace9e1f076b13fac89034277d8ba943c38  libncurses-dev_6.4+20240113-1ubuntu2.2_amd64.deb
+59e8527dfd14473393960bfb7c69566f1ad9d576423421dcb8b8dcdbb3e7fca1  libncurses6_6.4+20240113-1ubuntu2.2_amd64.deb
+419902a649e1078f24596cdf31ced9c839519828790f59888056fcdcd58e8a28  zlib1g-dev_1%3a1.3.dfsg-3.1ubuntu2.3_amd64.deb
