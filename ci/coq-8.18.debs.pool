@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MPL-2.0
+# SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+# Where scripts/atoma-provision-debs.sh fetches each .deb of ci/coq-8.18.debs.sha256.
+# Moved verbatim from the map formerly inside atoma-provision-coq.sh.
+snapshot 20241001T000000Z
+coq_8.18.0+dfsg-1build2_amd64.deb pool/universe/c/coq
+libcompiler-libs-ocaml-dev_4.14.1-1ubuntu1_amd64.deb pool/universe/o/ocaml
+libcoq-core-ocaml_8.18.0+dfsg-1build2_amd64.deb pool/universe/c/coq
+libcoq-stdlib_8.18.0+dfsg-1build2_amd64.deb pool/universe/c/coq
+libfindlib-ocaml_1.9.6-1build4_amd64.deb pool/universe/f/findlib
+libstdlib-ocaml-dev_4.14.1-1ubuntu1_amd64.deb pool/universe/o/ocaml
+libstdlib-ocaml_4.14.1-1ubuntu1_amd64.deb pool/universe/o/ocaml
+libzarith-ocaml_1.13-2build4_amd64.deb pool/universe/o/ocaml-zarith
+ocaml-base_4.14.1-1ubuntu1_amd64.deb pool/universe/o/ocaml
+ocaml-findlib_1.9.6-1build4_amd64.deb pool/universe/f/findlib
+ocaml-interp_4.14.1-1ubuntu1_amd64.deb pool/universe/o/ocaml
+ocaml_4.14.1-1ubuntu1_amd64.deb pool/universe/o/ocaml

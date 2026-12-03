@@ -94,11 +94,17 @@ jobs:
         with:
           path: ${{ runner.temp }}/atoma-coq-debs
           key: coq-8.18-debs-${{ hashFiles('ci/coq-8.18.debs.sha256') }}
+      - name: Cache pinned Agda packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-agda-debs
+          key: agda-2.6.3-debs-${{ hashFiles('ci/agda-2.6.3.debs.sha256') }}
       - name: Provision scalar proof profile
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends agda-bin=2.6.3-1build1 zstd
+          sudo apt-get install -y --no-install-recommends zstd
+          bash scripts/atoma-provision-agda.sh "$RUNNER_TEMP/atoma-agda-debs"
           bash scripts/atoma-provision-coq.sh "$RUNNER_TEMP/atoma-coq-debs"
           bash scripts/atoma-download-zig.sh "$RUNNER_TEMP/scalar-zig"
           cd "$RUNNER_TEMP"
@@ -169,7 +175,25 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Cache pinned Agda packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-agda-debs
+          key: agda-2.6.3-debs-${{ hashFiles('ci/agda-2.6.3.debs.sha256') }}
+      - name: Cache pinned Chez packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-chez-debs
+          key: idris2-chez-debs-${{ hashFiles('ci/idris2-chez.debs.sha256') }}
+      - name: Cache built Idris2 prefix
+        id: idris-prefix
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-toolchain/idris2
+          key: idris2-b6cbc25d5cd2ef2a250556266fd7b68dfc360f8b-${{ hashFiles('ci/idris2-chez.debs.sha256','scripts/atoma-ci-toolchain.sh','scripts/atoma-idris-prefix.sh') }}
       - name: Provision pinned proof tools
+        env:
+          ATOMA_IDRIS_CACHE_HIT: ${{ steps.idris-prefix.outputs.cache-hit }}
         run: bash scripts/atoma-ci-toolchain.sh
       - name: Cache pinned Coq packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -203,7 +227,25 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Cache pinned Agda packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-agda-debs
+          key: agda-2.6.3-debs-${{ hashFiles('ci/agda-2.6.3.debs.sha256') }}
+      - name: Cache pinned Chez packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-chez-debs
+          key: idris2-chez-debs-${{ hashFiles('ci/idris2-chez.debs.sha256') }}
+      - name: Cache built Idris2 prefix
+        id: idris-prefix
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-toolchain/idris2
+          key: idris2-b6cbc25d5cd2ef2a250556266fd7b68dfc360f8b-${{ hashFiles('ci/idris2-chez.debs.sha256','scripts/atoma-ci-toolchain.sh','scripts/atoma-idris-prefix.sh') }}
       - name: Provision pinned proof tools
+        env:
+          ATOMA_IDRIS_CACHE_HIT: ${{ steps.idris-prefix.outputs.cache-hit }}
         run: bash scripts/atoma-ci-toolchain.sh
       - name: Cache pinned Coq packages
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -309,9 +351,30 @@ jobs:
       - name: Negative self-test (a flipped sha256 must fail verification)
         run: bash scripts/atoma-provision-coq.sh --self-test-bad-sha "$RUNNER_TEMP/atoma-coq-debs"
 
+  toolchain_pin_selftest:
+    name: Pinned Agda, Chez and Idris2 reject corruption
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Cache pinned Agda packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-agda-debs
+          key: agda-2.6.3-debs-${{ hashFiles('ci/agda-2.6.3.debs.sha256') }}
+      - name: Cache pinned Chez packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/atoma-chez-debs
+          key: idris2-chez-debs-${{ hashFiles('ci/idris2-chez.debs.sha256') }}
+      - name: Must-fail fixtures (flipped sha, truncated or extra-byte .deb, altered Idris prefix, wrong version)
+        run: bash scripts/atoma-toolchain-selftest.sh "$RUNNER_TEMP/atoma-agda-debs" "$RUNNER_TEMP/atoma-chez-debs"
+
   soundness:
     name: Atoma soundness gate
-    needs: [core_soundness, heap_consumers, byte_translation, native_word, coq_pin_selftest]
+    needs: [core_soundness, heap_consumers, byte_translation, native_word, coq_pin_selftest, toolchain_pin_selftest]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -323,12 +386,14 @@ jobs:
           TRANSLATION_RESULT: ${{ needs.byte_translation.result }}
           NATIVE_WORD_RESULT: ${{ needs.native_word.result }}
           COQ_PIN_RESULT: ${{ needs.coq_pin_selftest.result }}
+          TOOLCHAIN_PIN_RESULT: ${{ needs.toolchain_pin_selftest.result }}
         run: |
           test "$CORE_RESULT" = success
           test "$HEAP_RESULT" = success
           test "$TRANSLATION_RESULT" = success
           test "$NATIVE_WORD_RESULT" = success
           test "$COQ_PIN_RESULT" = success
+          test "$TOOLCHAIN_PIN_RESULT" = success
 
   gate:
     name: CI/gate
