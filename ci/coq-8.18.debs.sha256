@@ -1,0 +1,17 @@
+# Coq 8.18.0 install closure for ubuntu-24.04 (noble, amd64): the 12 .debs that
+# `apt-get install coq=8.18.0+dfsg-1build2` adds on a fresh runner.
+# sha256s taken from the noble archive packages (apt-get download pkg=version,
+# then sha256sum). Consumed by scripts/atoma-provision-coq.sh, which is the
+# only place pool paths live. Change a line only by re-deriving it from the archive.
+22897a17a75d8930276f5eedd5cd29ac940f1ab4d4661b6a49ccc63577e54d3b  coq_8.18.0+dfsg-1build2_amd64.deb
+8d166ae82cec28e6f20f175574cccb91f931b0add4cb1e4380c53d7999b415dd  libcompiler-libs-ocaml-dev_4.14.1-1ubuntu1_amd64.deb
+027c8fb39db20de4910f8a75e0b9a32c0fbc27c6f532375ed7604757f71c12a9  libcoq-core-ocaml_8.18.0+dfsg-1build2_amd64.deb
+af139bb3af8c71b5e991944a61eef5bba28038a715f71146fa046241bb614b23  libcoq-stdlib_8.18.0+dfsg-1build2_amd64.deb
+c22df5a71fc8c59ddcf5d3dd0d9f07eecb07440f7bb41f0681e4727dc1b76640  libfindlib-ocaml_1.9.6-1build4_amd64.deb
+14f54d8fc3d643d3c92cecb61e10ca04cea5f81775adfdb62cba752bed563d06  libstdlib-ocaml-dev_4.14.1-1ubuntu1_amd64.deb
+0cfd085866f8b215b22bb47c5da9ff9a04fddb25b75e131ba76542d8e3027287  libstdlib-ocaml_4.14.1-1ubuntu1_amd64.deb
+b7319d0b5567916991fd2d76ad6e07eb41cba377f66c4979f5fbefbd90153861  libzarith-ocaml_1.13-2build4_amd64.deb
+58efc8df3c84db7ca31a7b5312a60ec416ed417953882c0cbe108f69d1dd35d7  ocaml-base_4.14.1-1ubuntu1_amd64.deb
+558065a8d99b61841471bb622784d01badeaadc85e91cf50d71aa88efff63888  ocaml-findlib_1.9.6-1build4_amd64.deb
+3d7cdd56b28b26cfe6240d67dffecce84ecc7aed3448ccde4665f47678bbc315  ocaml-interp_4.14.1-1ubuntu1_amd64.deb
+8f15e32a7fa98461a6d15e71643131d2e04cc62ee8c49435d43496f2590bf275  ocaml_4.14.1-1ubuntu1_amd64.deb
