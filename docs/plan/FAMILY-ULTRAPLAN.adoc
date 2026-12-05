@@ -276,9 +276,10 @@ ECHIDNA source on 2026-11-15:
 * The trust tier of a coprocessor is defined. No code outside the module reads it.
 * The ECHIDNA plan (decision D-G) defers the coprocessor trait "until a second consumer needs it".
 
-The verifier family is that second consumer. The path, in order:
+The verifier family is that second consumer. On 2026-11-19 the owner ruled
+that D-G opens now, contract first. The path, in order:
 
-. The owner rules on D-G.
+. Done: the owner ruled on D-G (2026-11-19).
 . ECHIDNA publishes a versioned contract, `echidna.coprocessor/1`, in the style of `PROVE-RESULT-CONTRACT.adoc`.
 . ECHIDNA adds one entry point, for example `echidna coprocessor dispatch --output json`, and a capability probe.
 . Trust rule: a coprocessor answer is a hint. It never raises a status word. A prover or an exhaustive check must confirm it.
@@ -306,9 +307,10 @@ Until the contract exists, each verifier calls ECHIDNA only through
 | Shared semantic IR | Not yet | Forbidden until two adapters show the same meaning.
 |===
 
-The home of the evidence kit is an owner decision. The options are a new
-small repository, a directory in ECHIDNA next to the prove contract, or a
-directory that the template sync carries.
+On 2026-11-19 the owner ruled that the evidence kit lives in a new small
+repository. The owner creates that repository and enrols it in the registry.
+Until it exists, the kit stays in the `atoma` scripts and no sibling copies
+it.
 
 == Enhancements that the lead recommends
 
